@@ -1,34 +1,76 @@
 
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState, useEffect } from "react";
 import products from "../data/products";
-import { Link } from "react-router-dom";
 import { useCartWishlist } from "../contexts/CartWishlistContext";
 import { toast } from "react-toastify";
+import {
+  Link,
+  useSearchParams,
+  useLocation,
+} from "react-router-dom";
+
+// Get previously saved filters from sessionStorage
+function getStoredFilters() {
+  try {
+    const savedFilters = sessionStorage.getItem("top10ProductFilters");
+    return savedFilters ? JSON.parse(savedFilters) : {};
+  } catch (error) {
+    return {};
+  }
+}
 
 function Products() {
+  const location = useLocation();
   const [searchParams] = useSearchParams();
 
   const initialCategory = searchParams.get("category");
+  const savedFilters = location.state?.filters;
+  const storedFilters = getStoredFilters();
 
+  // Filter States
   const [selectedCategories, setSelectedCategories] = useState(
-    initialCategory ? [initialCategory] : []
+    () =>
+      savedFilters?.selectedCategories ??
+      (initialCategory
+        ? [initialCategory]
+        : storedFilters.selectedCategories ?? [])
   );
 
-  const [minimumRating, setMinimumRating] = useState(0);
-  const [sortOrder, setSortOrder] = useState("");
+  const [minimumRating, setMinimumRating] = useState(
+    () => savedFilters?.minimumRating ?? storedFilters.minimumRating ?? 0
+  );
+
+  const [sortOrder, setSortOrder] = useState(
+    () => savedFilters?.sortOrder ?? storedFilters.sortOrder ?? ""
+  );
 
   const { addToCart, addToWishlist } = useCartWishlist();
 
+  // Save filters whenever they change
+  useEffect(() => {
+    const filters = {
+      selectedCategories,
+      minimumRating,
+      sortOrder,
+    };
+
+    sessionStorage.setItem(
+      "top10ProductFilters",
+      JSON.stringify(filters)
+    );
+  }, [selectedCategories, minimumRating, sortOrder]);
+
+  // Add to Cart
   function handleAddToCart(product) {
-  addToCart(product);
-  toast.success("Product added to cart!");
+    addToCart(product);
+    toast.success("Product added to cart!");
   }
 
-    function handleAddToWishlist(product) {
-  addToWishlist(product);
-  toast.success("Product added to wishlist!");
-}
+  // Add to Wishlist
+  function handleAddToWishlist(product) {
+    addToWishlist(product);
+    toast.success("Product added to wishlist!");
+  }
 
   // Handle Category Checkbox
   function handleCategoryChange(category) {
@@ -75,8 +117,7 @@ function Products() {
       <div className="row">
         {/* Filters Sidebar */}
         <div className="col-12 col-md-3 mb-4">
-          <div className="card p-3 h-100">
-
+          <div className="card p-3">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h5 className="mb-0">Filters</h5>
 
@@ -185,9 +226,17 @@ function Products() {
                   key={product.id}
                 >
                   <div className="card h-100 hover-lift">
-
                     {/* Product Image */}
-                    <Link to={`/products/${product.id}`}>
+                    <Link
+                      to={`/products/${product.id}`}
+                      state={{
+                        filters: {
+                          selectedCategories,
+                          minimumRating,
+                          sortOrder,
+                        },
+                      }}
+                    >
                       <img
                         src={product.image}
                         className="card-img-top p-3"
@@ -202,14 +251,18 @@ function Products() {
 
                     {/* Product Details */}
                     <div className="card-body d-flex flex-column">
-
                       <Link
                         to={`/products/${product.id}`}
+                        state={{
+                          filters: {
+                            selectedCategories,
+                            minimumRating,
+                            sortOrder,
+                          },
+                        }}
                         className="text-decoration-none text-dark"
                       >
-                        <h5 className="card-title">
-                          {product.title}
-                        </h5>
+                        <h5 className="card-title">{product.title}</h5>
                       </Link>
 
                       <p className="card-text fw-bold mb-2">
@@ -227,12 +280,11 @@ function Products() {
                       {/* Cart and Wishlist Buttons */}
                       <div className="mt-auto">
                         <button
-  className="btn btn-primary w-100 mb-2"
-  onClick={() => handleAddToCart(product)}
->
-  Add to Cart
-</button>
-                        
+                          className="btn btn-primary w-100 mb-2"
+                          onClick={() => handleAddToCart(product)}
+                        >
+                          Add to Cart
+                        </button>
 
                         <button
                           className="btn btn-primary w-100 mb-2"
@@ -248,7 +300,6 @@ function Products() {
             ) : (
               <div className="col-12 text-center mt-5">
                 <h4>No products found!</h4>
-
                 <p className="text-muted">
                   Try changing your filters.
                 </p>

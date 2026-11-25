@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
+import Footer from "./components/Footer";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 import { ToastContainer } from "react-toastify";
@@ -24,6 +25,8 @@ function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/wishlist" element={<Wishlist />} />
       </Routes>
+
+      <Footer />
 
       <ToastContainer />
     </CartWishlistProvider>

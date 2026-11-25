@@ -24,24 +24,26 @@ export function CartWishlistProvider({ children }) {
     localStorage.setItem("wishlistItems", JSON.stringify(wishlistItems));
   }, [wishlistItems]);
 
-  // Add product to cart
-  function addToCart(product) {
-    const existingProduct = cartItems.find(
-      (item) => item.id === product.id
-    );
 
-    if (existingProduct) {
-      setCartItems(
-        cartItems.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
+  // Add product to cart
+  function addToCart(product, quantity = 1) {
+    setCartItems((previousItems) => {
+      const existingProduct = previousItems.find(
+        (item) => item.id === product.id
       );
-    } else {
-      setCartItems([...cartItems, { ...product, quantity: 1 }]);
-    }
+
+      if (existingProduct) {
+        return previousItems.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
+      }
+
+      return [...previousItems, { ...product, quantity }];
+    });
   }
+
 
   // Remove product from cart
   function removeFromCart(productId) {

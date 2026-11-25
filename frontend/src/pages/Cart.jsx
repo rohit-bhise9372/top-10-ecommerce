@@ -107,7 +107,7 @@ function Cart() {
     <button
       className="btn btn-sm btn-outline-primary"
      onClick={() => {
-  moveToWishlist(item.id);
+  moveToWishlist(item);
   toast.success("Item moved to wishlist!");
 }}
     >

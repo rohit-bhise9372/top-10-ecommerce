@@ -1,10 +1,22 @@
 
-import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import {
+  Link,
+  useParams,
+  useLocation,
+} from "react-router-dom";
 import products from "../data/products";
 import { useCartWishlist } from "../contexts/CartWishlistContext";
+import { toast } from "react-toastify";
 
 function ProductDetails() {
   const { productId } = useParams();
+
+  // Get previous filters from Products page
+  const location = useLocation();
+  const savedFilters = location.state?.filters;
+
+  const [quantity, setQuantity] = useState(1);
 
   const { addToCart, addToWishlist } = useCartWishlist();
 
@@ -17,11 +29,35 @@ function ProductDetails() {
       <div className="container text-center mt-5">
         <h2 className="fw-bold">Product Not Found!</h2>
 
-        <Link to="/products" className="btn btn-primary mt-3">
+        <Link
+          to="/products"
+          state={{ filters: savedFilters }}
+          className="btn btn-primary mt-3"
+        >
           Back to Products
         </Link>
       </div>
     );
+  }
+
+  function handleIncrease() {
+    setQuantity((previousQuantity) => previousQuantity + 1);
+  }
+
+  function handleDecrease() {
+    if (quantity > 1) {
+      setQuantity((previousQuantity) => previousQuantity - 1);
+    }
+  }
+
+  function handleAddToCart() {
+    addToCart(product, quantity);
+    toast.success("Product added to cart!");
+  }
+
+  function handleAddToWishlist() {
+    addToWishlist(product);
+    toast.success("Product added to wishlist!");
   }
 
   return (
@@ -88,25 +124,51 @@ function ProductDetails() {
               {product.description}
             </p>
 
+            {/* Quantity Selector */}
+            <div className="mb-4">
+              <h6 className="fw-bold mb-3">Quantity</h6>
+
+              <div className="d-flex align-items-center gap-3">
+                <button
+                  className="btn btn-outline-secondary"
+                  onClick={handleDecrease}
+                  disabled={quantity === 1}
+                >
+                  −
+                </button>
+
+                <h5 className="mb-0">{quantity}</h5>
+
+                <button
+                  className="btn btn-outline-secondary"
+                  onClick={handleIncrease}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
             {/* Cart and Wishlist Buttons */}
             <div className="d-flex flex-wrap gap-2 mt-4">
               <button
                 className="btn btn-primary px-4 py-2 fw-semibold"
-                onClick={() => addToCart(product)}
+                onClick={handleAddToCart}
               >
                 Add to Cart
               </button>
 
               <button
                 className="btn btn-outline-primary px-4 py-2 fw-semibold"
-                onClick={() => addToWishlist(product)}
+                onClick={handleAddToWishlist}
               >
                 ♡ Add to Wishlist
               </button>
             </div>
 
+            {/* Back to Products */}
             <Link
               to="/products"
+              state={{ filters: savedFilters }}
               className="btn btn-link mt-4 ps-0 text-decoration-none fw-semibold"
             >
               ← Back to Products
