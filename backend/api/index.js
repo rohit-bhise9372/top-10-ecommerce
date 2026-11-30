@@ -1,15 +1,18 @@
-
 require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
 
 const { initializeDatabase } = require("../db/db.connect");
+const addressRoutes = require("../routes/address.routes");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Address Routes
+app.use("/addresses", addressRoutes);
 
 // Home Route
 app.get("/", (req, res) => {

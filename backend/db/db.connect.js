@@ -13,7 +13,9 @@ const initializeDatabase = async () => {
       throw new Error("MONGODB environment variable is missing.");
     }
 
-    await mongoose.connect(mongoUri);
+  await mongoose.connect(mongoUri, {
+  dbName: "top10DB",
+});
 
     console.log("Connected to Database");
   } catch (error) {
