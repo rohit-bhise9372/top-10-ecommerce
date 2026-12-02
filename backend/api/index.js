@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -11,6 +12,19 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Connect to MongoDB before handling API requests
+app.use(async (req, res, next) => {
+  try {
+    await initializeDatabase();
+    next();
+  } catch (error) {
+    console.error("Database connection failed:", error);
+    res.status(500).json({
+      message: "Database connection failed",
+    });
+  }
+});
+
 // Address Routes
 app.use("/addresses", addressRoutes);
 
@@ -21,22 +35,5 @@ app.get("/", (req, res) => {
   });
 });
 
-// Start Server
-const startServer = async () => {
-  try {
-    await initializeDatabase();
-
-    const PORT = process.env.PORT || 5000;
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("Server startup failed.");
-    process.exit(1);
-  }
-};
-
-startServer();
-
+// Export Express app for Vercel
 module.exports = app;
