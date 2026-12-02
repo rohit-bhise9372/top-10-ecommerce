@@ -23,7 +23,7 @@ function Address() {
   // Fetch all addresses
   const fetchAddresses = async () => {
     try {
-      const response = await fetch("http://localhost:5000/addresses");
+      const response = await fetch("https://top-10-ecommerce-backend.vercel.app/addresses");
 
       if (!response.ok) {
         throw new Error("Failed to fetch addresses");
@@ -121,10 +121,12 @@ function Address() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+
+
     try {
       const url = editingId
-        ? `http://localhost:5000/addresses/${editingId}`
-        : "http://localhost:5000/addresses";
+        ? `https://top-10-ecommerce-backend.vercel.app/addresses/${editingId}`
+        : "https://top-10-ecommerce-backend.vercel.app/addresses";
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",
@@ -163,9 +165,11 @@ function Address() {
 
     if (!confirmDelete) return;
 
+       
+
     try {
       const response = await fetch(
-        `http://localhost:5000/addresses/${addressId}`,
+        `https://top-10-ecommerce-backend.vercel.app/addresses/${addressId}`,
         {
           method: "DELETE",
         }
