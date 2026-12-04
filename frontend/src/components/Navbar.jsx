@@ -83,6 +83,16 @@ function Navbar() {
             </span>
           </Link>
 
+          {/* Profile */}
+{/* Profile */}
+<Link
+  to="/profile"
+  className="text-white text-decoration-none ms-2"
+  title="My Profile"
+>
+  <i className="bi bi-person-circle fs-4"></i>
+</Link>
+
         </div>
       </div>
     </nav>
