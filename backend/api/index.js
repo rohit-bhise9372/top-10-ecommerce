@@ -6,6 +6,7 @@ const cors = require("cors");
 
 const { initializeDatabase } = require("../db/db.connect");
 const addressRoutes = require("../routes/address.routes");
+const orderRoutes = require("../routes/order.routes");
 
 const app = express();
 
@@ -28,12 +29,24 @@ app.use(async (req, res, next) => {
 // Address Routes
 app.use("/addresses", addressRoutes);
 
+// Order Routes
+app.use("/orders", orderRoutes);
+
 // Home Route
 app.get("/", (req, res) => {
   res.status(200).json({
     message: "Top-10 E-commerce API is running successfully!",
   });
 });
+
+// Start server for local development
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
 
 // Export Express app for Vercel
 module.exports = app;

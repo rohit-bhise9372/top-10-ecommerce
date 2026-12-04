@@ -167,9 +167,12 @@ function Cart() {
                 </h5>
               </div>
 
-              <button className="btn btn-primary w-100 py-2">
-                Proceed to Checkout
-              </button>
+<Link
+  to="/checkout"
+  className="btn btn-primary w-100 py-2"
+>
+  Proceed to Checkout
+</Link>
 
               <Link
                 to="/products"

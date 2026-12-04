@@ -52,6 +52,11 @@ export function CartWishlistProvider({ children }) {
     );
   }
 
+  // Clear all cart items
+function clearCart() {
+  setCartItems([]);
+}
+
   // Increase product quantity
   function increaseQuantity(productId) {
     setCartItems(
@@ -87,6 +92,7 @@ export function CartWishlistProvider({ children }) {
     }
   }
 
+
   // Remove product from wishlist
   function removeFromWishlist(productId) {
     setWishlistItems(
@@ -119,6 +125,7 @@ export function CartWishlistProvider({ children }) {
         removeFromWishlist,
         moveToCart,
         moveToWishlist,
+        clearCart,
       }}
     >
       {children}
