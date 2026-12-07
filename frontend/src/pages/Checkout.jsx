@@ -40,7 +40,7 @@ function Checkout() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/orders",
+        "https://top-10-ecommerce-backend.vercel.app/orders",
         {
           method: "POST",
           headers: {
