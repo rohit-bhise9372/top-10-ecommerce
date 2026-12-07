@@ -82,14 +82,26 @@ function Address() {
   }, []);
 
   // Handle input changes
-  const handleChange = (event) => {
-    const { name, value } = event.target;
+const handleChange = (event) => {
+  const { name, value } = event.target;
 
-    setFormData((previousData) => ({
-      ...previousData,
-      [name]: value,
-    }));
-  };
+  // Phone: only 10 digits
+  if (name === "phone") {
+    if (!/^\d*$/.test(value)) return;
+    if (value.length > 10) return;
+  }
+
+  // Pincode: only 6 digits
+  if (name === "pincode") {
+    if (!/^\d*$/.test(value)) return;
+    if (value.length > 6) return;
+  }
+
+  setFormData((previousData) => ({
+    ...previousData,
+    [name]: value,
+  }));
+};
 
   // Edit address
   const handleEdit = (address) => {
@@ -120,6 +132,16 @@ function Address() {
   // Add or update address
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (!/^\d{10}$/.test(formData.phone)) {
+  toast.error("Phone number must contain exactly 10 digits.");
+  return;
+}
+
+if (!/^\d{6}$/.test(formData.pincode)) {
+  toast.error("Pincode must contain exactly 6 digits.");
+  return;
+}
 
 
 
@@ -237,14 +259,17 @@ function Address() {
 
               <div className="col-md-6 mb-3">
                 <label className="form-label">Phone Number</label>
-                <input
-                  type="tel"
-                  className="form-control"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                />
+               <input
+  type="text"
+  inputMode="numeric"
+  maxLength={10}
+  className="form-control"
+  name="phone"
+  value={formData.phone}
+  onChange={handleChange}
+  placeholder="Enter 10 digit phone number"
+  required
+/>
               </div>
 
               <div className="col-12 mb-3">
@@ -286,13 +311,16 @@ function Address() {
               <div className="col-md-6 mb-3">
                 <label className="form-label">Pincode</label>
                 <input
-                  type="text"
-                  className="form-control"
-                  name="pincode"
-                  value={formData.pincode}
-                  onChange={handleChange}
-                  required
-                />
+  type="text"
+  inputMode="numeric"
+  maxLength={6}
+  className="form-control"
+  name="pincode"
+  value={formData.pincode}
+  onChange={handleChange}
+  placeholder="Enter 6 digit pincode"
+  required
+/>
               </div>
 
               <div className="col-md-6 mb-3">
