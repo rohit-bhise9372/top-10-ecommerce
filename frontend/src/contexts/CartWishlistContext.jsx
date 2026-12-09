@@ -3,8 +3,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const CartWishlistContext = createContext();
 
+export const MAX_PRODUCT_QUANTITY = 10;
+
 export function CartWishlistProvider({ children }) {
-  // Get saved data from localStorage
   const [cartItems, setCartItems] = useState(() => {
     const savedCart = localStorage.getItem("cartItems");
     return savedCart ? JSON.parse(savedCart) : [];
@@ -15,7 +16,6 @@ export function CartWishlistProvider({ children }) {
     return savedWishlist ? JSON.parse(savedWishlist) : [];
   });
 
-  // Save cart and wishlist whenever they change
   useEffect(() => {
     localStorage.setItem("cartItems", JSON.stringify(cartItems));
   }, [cartItems]);
@@ -24,41 +24,60 @@ export function CartWishlistProvider({ children }) {
     localStorage.setItem("wishlistItems", JSON.stringify(wishlistItems));
   }, [wishlistItems]);
 
-
   // Add product to cart
   function addToCart(product, quantity = 1) {
-    setCartItems((previousItems) => {
-      const existingProduct = previousItems.find(
-        (item) => item.id === product.id
-      );
+    const existingProduct = cartItems.find(
+      (item) => item.id === product.id
+    );
 
-      if (existingProduct) {
-        return previousItems.map((item) =>
+    const currentQuantity = existingProduct
+      ? existingProduct.quantity
+      : 0;
+
+    if (currentQuantity + quantity > MAX_PRODUCT_QUANTITY) {
+      return false;
+    }
+
+    if (existingProduct) {
+      setCartItems(
+        cartItems.map((item) =>
           item.id === product.id
             ? { ...item, quantity: item.quantity + quantity }
             : item
-        );
-      }
+        )
+      );
+    } else {
+      setCartItems([...cartItems, { ...product, quantity }]);
+    }
 
-      return [...previousItems, { ...product, quantity }];
-    });
+    return true;
   }
-
 
   // Remove product from cart
   function removeFromCart(productId) {
-    setCartItems(
-      cartItems.filter((item) => item.id !== productId)
+    setCartItems((previousItems) =>
+      previousItems.filter((item) => item.id !== productId)
     );
   }
 
-  // Clear all cart items
-function clearCart() {
-  setCartItems([]);
-}
+  // Clear cart
+  function clearCart() {
+    setCartItems([]);
+  }
 
-  // Increase product quantity
+  // Increase quantity
   function increaseQuantity(productId) {
+    const existingProduct = cartItems.find(
+      (item) => item.id === productId
+    );
+
+    if (
+      !existingProduct ||
+      existingProduct.quantity >= MAX_PRODUCT_QUANTITY
+    ) {
+      return false;
+    }
+
     setCartItems(
       cartItems.map((item) =>
         item.id === productId
@@ -66,22 +85,32 @@ function clearCart() {
           : item
       )
     );
+
+    return true;
   }
 
-  // Decrease product quantity
-  function decreaseQuantity(productId) {
-    setCartItems(
-      cartItems
-        .map((item) =>
-          item.id === productId
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
+// Decrease quantity
+function decreaseQuantity(productId) {
+  const existingProduct = cartItems.find(
+    (item) => item.id === productId
+  );
+
+  if (!existingProduct || existingProduct.quantity <= 1) {
+    return false;
   }
 
-  // Add product to wishlist
+  setCartItems(
+    cartItems.map((item) =>
+      item.id === productId
+        ? { ...item, quantity: item.quantity - 1 }
+        : item
+    )
+  );
+
+  return true;
+}
+
+  // Add to wishlist
   function addToWishlist(product) {
     const alreadyExists = wishlistItems.some(
       (item) => item.id === product.id
@@ -92,21 +121,25 @@ function clearCart() {
     }
   }
 
-
-  // Remove product from wishlist
+  // Remove from wishlist
   function removeFromWishlist(productId) {
-    setWishlistItems(
-      wishlistItems.filter((item) => item.id !== productId)
+    setWishlistItems((previousItems) =>
+      previousItems.filter((item) => item.id !== productId)
     );
   }
 
-  // Move product from wishlist to cart
+  // Move wishlist product to cart
   function moveToCart(product) {
-    addToCart(product);
-    removeFromWishlist(product.id);
+    const added = addToCart(product);
+
+    if (added) {
+      removeFromWishlist(product.id);
+    }
+
+    return added;
   }
 
-  // Move product from cart to wishlist
+  // Move cart product to wishlist
   function moveToWishlist(product) {
     addToWishlist(product);
     removeFromCart(product.id);
@@ -133,7 +166,6 @@ function clearCart() {
   );
 }
 
-// Custom hook to use Cart and Wishlist
 export function useCartWishlist() {
   return useContext(CartWishlistContext);
 }

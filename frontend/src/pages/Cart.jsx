@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { useCartWishlist } from "../contexts/CartWishlistContext";
 import { toast } from "react-toastify";
@@ -11,24 +12,39 @@ function Cart() {
     moveToWishlist,
   } = useCartWishlist();
 
-  // Calculate Total Items
   const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
     0
   );
 
-  // Calculate Total Price
   const totalPrice = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
+
+  // Handle Increase
+  function handleIncrease(productId) {
+    const updated = increaseQuantity(productId);
+
+    if (!updated) {
+      toast.error("Maximum quantity allowed is 10!");
+    }
+  }
+
+  // Handle Decrease
+  function handleDecrease(productId) {
+    const updated = decreaseQuantity(productId);
+
+    if (!updated) {
+      toast.error("Minimum quantity is 1!");
+    }
+  }
 
   return (
     <div className="container my-5">
       <h2 className="fw-bold mb-4">My Cart 🛒</h2>
 
       {cartItems.length === 0 ? (
-        // Empty Cart
         <div className="text-center py-5">
           <h3 className="fw-bold">Your Cart is Empty!</h3>
 
@@ -42,7 +58,6 @@ function Cart() {
         </div>
       ) : (
         <div className="row">
-
           {/* Cart Products */}
           <div className="col-lg-8">
             {cartItems.map((item) => (
@@ -66,7 +81,6 @@ function Cart() {
                   {/* Product Details */}
                   <div className="col-8 col-md-9">
                     <div className="card-body">
-
                       <h5 className="fw-bold">
                         {item.title}
                       </h5>
@@ -77,11 +91,13 @@ function Cart() {
 
                       {/* Quantity Controls */}
                       <div className="d-flex align-items-center gap-2 mb-3">
-                        <span className="fw-semibold">Quantity:</span>
+                        <span className="fw-semibold">
+                          Quantity:
+                        </span>
 
                         <button
                           className="btn btn-sm btn-outline-secondary"
-                          onClick={() => decreaseQuantity(item.id)}
+                          onClick={() => handleDecrease(item.id)}
                         >
                           -
                         </button>
@@ -92,40 +108,39 @@ function Cart() {
 
                         <button
                           className="btn btn-sm btn-outline-secondary"
-                          onClick={() => increaseQuantity(item.id)}
+                          onClick={() => handleIncrease(item.id)}
                         >
                           +
                         </button>
                       </div>
 
                       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-  <p className="mb-0 fw-semibold">
-    Subtotal: ₹{item.price * item.quantity}
-  </p>
+                        <p className="mb-0 fw-semibold">
+                          Subtotal: ₹{item.price * item.quantity}
+                        </p>
 
-  <div className="d-flex gap-2 flex-wrap">
-    <button
-      className="btn btn-sm btn-outline-primary"
-     onClick={() => {
-  moveToWishlist(item);
-  toast.success("Item moved to wishlist!");
-}}
-    >
-      ♡ Add to Wishlist
-    </button>
+                        <div className="d-flex gap-2 flex-wrap">
+                          <button
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={() => {
+                              moveToWishlist(item);
+                              toast.success("Item moved to wishlist!");
+                            }}
+                          >
+                            ♡ Add to Wishlist
+                          </button>
 
-    <button
-      className="btn btn-sm btn-outline-danger"
-      onClick={() => {
-  removeFromCart(item.id);
-  toast.error("Item removed from cart!");
-}}
-    >
-      Remove
-    </button>
-  </div>
-</div>
-
+                          <button
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => {
+                              removeFromCart(item.id);
+                              toast.error("Item removed from cart!");
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -136,7 +151,6 @@ function Cart() {
           {/* Price Details */}
           <div className="col-lg-4">
             <div className="card shadow-sm p-4">
-
               <h5 className="fw-bold mb-3">
                 Price Details
               </h5>
@@ -167,12 +181,12 @@ function Cart() {
                 </h5>
               </div>
 
-<Link
-  to="/checkout"
-  className="btn btn-primary w-100 py-2"
->
-  Proceed to Checkout
-</Link>
+              <Link
+                to="/checkout"
+                className="btn btn-primary w-100 py-2"
+              >
+                Proceed to Checkout
+              </Link>
 
               <Link
                 to="/products"
@@ -180,7 +194,6 @@ function Cart() {
               >
                 Continue Shopping
               </Link>
-
             </div>
           </div>
         </div>

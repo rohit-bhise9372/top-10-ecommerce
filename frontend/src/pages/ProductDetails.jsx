@@ -8,6 +8,7 @@ import {
 import products from "../data/products";
 import { useCartWishlist } from "../contexts/CartWishlistContext";
 import { toast } from "react-toastify";
+import { MAX_PRODUCT_QUANTITY } from "../contexts/CartWishlistContext";
 
 function ProductDetails() {
   const { productId } = useParams();
@@ -40,20 +41,33 @@ function ProductDetails() {
     );
   }
 
-  function handleIncrease() {
-    setQuantity((previousQuantity) => previousQuantity + 1);
+function handleIncrease() {
+  if (quantity >= MAX_PRODUCT_QUANTITY) {
+    toast.error("Maximum quantity allowed is 10!");
+    return;
   }
 
-  function handleDecrease() {
-    if (quantity > 1) {
-      setQuantity((previousQuantity) => previousQuantity - 1);
-    }
+  setQuantity((previousQuantity) => previousQuantity + 1);
+}
+
+function handleDecrease() {
+  if (quantity <= 1) {
+    toast.error("Minimum quantity is 1!");
+    return;
   }
 
-  function handleAddToCart() {
-    addToCart(product, quantity);
+  setQuantity((previousQuantity) => previousQuantity - 1);
+}
+
+function handleAddToCart() {
+  const added = addToCart(product, quantity);
+
+  if (added) {
     toast.success("Product added to cart!");
+  } else {
+    toast.error("You can add maximum 10 units of this product to cart!");
   }
+}
 
   function handleAddToWishlist() {
     addToWishlist(product);
@@ -129,13 +143,12 @@ function ProductDetails() {
               <h6 className="fw-bold mb-3">Quantity</h6>
 
               <div className="d-flex align-items-center gap-3">
-                <button
-                  className="btn btn-outline-secondary"
-                  onClick={handleDecrease}
-                  disabled={quantity === 1}
-                >
-                  −
-                </button>
+<button
+  className="btn btn-outline-secondary"
+  onClick={handleDecrease}
+>
+  -
+</button>
 
                 <h5 className="mb-0">{quantity}</h5>
 
