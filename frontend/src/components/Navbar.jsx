@@ -1,8 +1,12 @@
 
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useCartWishlist } from "../contexts/CartWishlistContext";
 
 function Navbar() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
+
   const { cartItems, wishlistItems } = useCartWishlist();
 
   const cartCount = cartItems.reduce(
@@ -11,6 +15,31 @@ function Navbar() {
   );
 
   const wishlistCount = wishlistItems.length;
+
+  // Search Products
+  function handleSearch(event) {
+    event.preventDefault();
+
+    const query = searchTerm.trim();
+
+    if (query) {
+      navigate(`/products?search=${encodeURIComponent(query)}`);
+    } else {
+      navigate("/products");
+    }
+  }
+
+  // Handle Search Input
+function handleSearchChange(event) {
+  const value = event.target.value;
+  setSearchTerm(value);
+
+  if (value.trim() === "") {
+    navigate("/products");
+  } else {
+    navigate(`/products?search=${encodeURIComponent(value)}`);
+  }
+}
 
   return (
     <nav
@@ -29,13 +58,18 @@ function Navbar() {
         </Link>
 
         {/* Search */}
-        <form className="d-flex align-items-center mx-auto w-50">
-          <input
-            className="form-control me-2"
-            type="search"
-            placeholder="Search products..."
-            aria-label="Search"
-          />
+        <form
+          className="d-flex align-items-center mx-auto w-50"
+          onSubmit={handleSearch}
+        >
+<input
+  className="form-control me-2"
+  type="search"
+  placeholder="Search products..."
+  aria-label="Search"
+  value={searchTerm}
+  onChange={handleSearchChange}
+/>
 
           <button className="btn btn-outline-light" type="submit">
             Search
@@ -45,17 +79,11 @@ function Navbar() {
         {/* Navigation */}
         <div className="d-flex align-items-center gap-3">
 
-          <Link
-            to="/"
-            className="nav-link text-white"
-          >
+          <Link to="/" className="nav-link text-white">
             Home
           </Link>
 
-          <Link
-            to="/products"
-            className="nav-link text-white"
-          >
+          <Link to="/products" className="nav-link text-white">
             Products
           </Link>
 
@@ -84,14 +112,13 @@ function Navbar() {
           </Link>
 
           {/* Profile */}
-{/* Profile */}
-<Link
-  to="/profile"
-  className="text-white text-decoration-none ms-2"
-  title="My Profile"
->
-  <i className="bi bi-person-circle fs-4"></i>
-</Link>
+          <Link
+            to="/profile"
+            className="text-white text-decoration-none ms-2"
+            title="My Profile"
+          >
+            <i className="bi bi-person-circle fs-4"></i>
+          </Link>
 
         </div>
       </div>

@@ -9,6 +9,7 @@ import {
   useLocation,
 } from "react-router-dom";
 
+
 // Get previously saved filters from sessionStorage
 function getStoredFilters() {
   try {
@@ -24,6 +25,7 @@ function Products() {
   const [searchParams] = useSearchParams();
 
   const initialCategory = searchParams.get("category");
+  const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
   const savedFilters = location.state?.filters;
   const storedFilters = getStoredFilters();
 
@@ -84,15 +86,22 @@ function Products() {
   }
 
   // Filter Products
-  const filteredProducts = products.filter((product) => {
-    const categoryMatch =
-      selectedCategories.length === 0 ||
-      selectedCategories.includes(product.subCategory);
+// Filter Products
+const filteredProducts = products.filter((product) => {
+  const categoryMatch =
+    selectedCategories.length === 0 ||
+    selectedCategories.includes(product.subCategory);
 
-    const ratingMatch = product.rating.rate >= minimumRating;
+  const ratingMatch = product.rating.rate >= minimumRating;
 
-    return categoryMatch && ratingMatch;
-  });
+  const searchMatch =
+    !searchQuery ||
+    product.title.toLowerCase().includes(searchQuery) ||
+    product.category?.toLowerCase().includes(searchQuery) ||
+    product.subCategory?.toLowerCase().includes(searchQuery);
+
+  return categoryMatch && ratingMatch && searchMatch;
+});
 
   // Sort Products by Price
   const sortedProducts = [...filteredProducts];
