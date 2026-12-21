@@ -99,7 +99,7 @@ function OrderSuccess() {
         </div>
 
         <div className="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-4">
-          <Link to="/products" className="btn btn-primary">
+          <Link to="/" className="btn btn-primary">
             Continue Shopping
           </Link>
 
