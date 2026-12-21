@@ -11,6 +11,7 @@ import Wishlist from "./pages/Wishlist";
 import Address from "./pages/Address";
 import Checkout from "./pages/Checkout";
 import Profile from "./pages/Profile";
+import OrderSuccess from "./pages/OrderSuccess";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/ReactToastify.css";
@@ -30,6 +31,7 @@ function App() {
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/addresses" element={<Address />} />
         <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-success" element={<OrderSuccess />} />
         <Route path="/profile" element={<Profile />} />
       </Routes>
 

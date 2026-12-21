@@ -11,7 +11,7 @@ function Checkout() {
   const [loading, setLoading] = useState(false);
 
   const selectedAddress = JSON.parse(
-    localStorage.getItem("selectedAddress")
+    localStorage.getItem("selectedAddress") || "null"
   );
 
   const totalItems = cartItems.reduce(
@@ -59,11 +59,32 @@ function Checkout() {
         throw new Error(data.message || "Unable to place order.");
       }
 
+      const orderConfirmation = {
+        items: cartItems,
+        shippingAddress: selectedAddress,
+        totalItems,
+        totalAmount,
+        orderId:
+          data.order?._id || data.orderId || data._id || null,
+        placedAt: new Date().toISOString(),
+      };
+
+      // Save confirmation details for the success page
+      try {
+        sessionStorage.setItem(
+          "lastOrder",
+          JSON.stringify(orderConfirmation)
+        );
+      } catch (storageError) {
+        console.error("Unable to save order confirmation:", storageError);
+      }
+
       clearCart();
 
-      toast.success("Order placed successfully!");
-
-      navigate("/profile");
+      navigate("/order-success", {
+        replace: true,
+        state: { order: orderConfirmation },
+      });
     } catch (error) {
       toast.error(error.message);
     } finally {
