@@ -48,6 +48,7 @@ function handleIncrease() {
   }
 
   setQuantity((previousQuantity) => previousQuantity + 1);
+  toast.success("Quantity increased successfully!");
 }
 
 function handleDecrease() {
@@ -57,6 +58,7 @@ function handleDecrease() {
   }
 
   setQuantity((previousQuantity) => previousQuantity - 1);
+  toast.success("Quantity decreased successfully!");
 }
 
 function handleAddToCart() {

@@ -22,23 +22,27 @@ function Cart() {
     0
   );
 
-  // Handle Increase
-  function handleIncrease(productId) {
-    const updated = increaseQuantity(productId);
+// Handle Increase
+function handleIncrease(productId) {
+  const updated = increaseQuantity(productId);
 
-    if (!updated) {
-      toast.error("Maximum quantity allowed is 10!");
-    }
+  if (updated) {
+    toast.success("Quantity increased successfully!");
+  } else {
+    toast.error("Maximum quantity allowed is 10!");
   }
+}
 
-  // Handle Decrease
-  function handleDecrease(productId) {
-    const updated = decreaseQuantity(productId);
+// Handle Decrease
+function handleDecrease(productId) {
+  const updated = decreaseQuantity(productId);
 
-    if (!updated) {
-      toast.error("Minimum quantity is 1!");
-    }
+  if (updated) {
+    toast.success("Quantity decreased successfully!");
+  } else {
+    toast.error("Minimum quantity is 1!");
   }
+}
 
   return (
     <div className="container my-5">
